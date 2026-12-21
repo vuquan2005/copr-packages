@@ -2,8 +2,8 @@
 %undefine _package_note_file
 
 Name: starship
-Version: 1.24.2
-Release: 3%{?dist}
+Version: 1.28.1
+Release: 1%{?dist}
 Summary: The minimal, blazing-fast, and infinitely customizable prompt for any shell!
 
 # Includes the statically linked Rust dependencies reported in %build.
@@ -25,7 +25,7 @@ BuildRequires: pkgconfig(zlib)
 
 
 %prep
-echo "b7ab0ef364f527395b46d2fb7f59f9592766b999844325e35f62c8fa4d528795  %{SOURCE0}" | sha256sum -c -
+echo "5594f98715739cd399f5ffccedafe1ae3b159985d8bcd6cbc73ccf7e1b2c2c34  %{SOURCE0}" | sha256sum -c -
 %autosetup
 %__cargo vendor --locked
 %cargo_prep -v vendor
@@ -49,6 +49,9 @@ install -Dpm 0755 target/release/%{name} %{buildroot}%{_bindir}/%{name}
 
 
 %changelog
+* Mon Dec 21 2026 VuQuan - 1.28.1-1
+- Update to upstream 1.28.1.
+
 * Mon Dec 21 2026 VuQuan - 1.24.2-3
 - Build with Fedora Cargo RPM macros and the locked, vendored dependencies.
 - Record the statically linked crate licenses in the package.

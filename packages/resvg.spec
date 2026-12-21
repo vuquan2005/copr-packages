@@ -5,10 +5,11 @@
 
 Name:           resvg
 Version:        0.47.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        SVG rendering library
 
-License:        Apache-2.0 OR MIT
+# Includes the statically linked Rust dependencies reported in %build.
+License:        MIT AND BSD-2-Clause AND BSD-3-Clause AND Zlib
 URL:            https://crates.io/crates/resvg
 Source:         https://static.crates.io/crates/resvg/resvg-%{version}.crate
 
@@ -35,6 +36,7 @@ echo "9be183ad6a216aa96f33e4c8033b0988b8b3ea6fd2359d19af5bac4643fd8e81  %{SOURCE
 
 %build
 %cargo_build
+%cargo_license_summary
 %{cargo_license} > LICENSE.dependencies
 
 %install
@@ -47,5 +49,8 @@ echo "9be183ad6a216aa96f33e4c8033b0988b8b3ea6fd2359d19af5bac4643fd8e81  %{SOURCE
 %endif
 
 %changelog
+* Mon Dec 21 2026 VuQuan - 0.47.0-3
+- Include statically linked crate licenses in the RPM metadata.
+
 * Mon Dec 21 2026 VuQuan - 0.47.0-2
 - Verify source checksum and build on Fedora 45.

@@ -3,7 +3,7 @@
 
 Name:           yazi
 Version:        26.9.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Yazi file manager
 
 License:        MIT
@@ -12,7 +12,7 @@ URL:            https://yazi-rs.github.io
 Source:         https://github.com/sxyazi/yazi/archive/refs/tags/v%{version}.tar.gz
 
 Requires: file
-Recommends: ffmpeg
+Recommends: /usr/bin/ffmpeg
 Recommends: p7zip
 Recommends: p7zip-plugins
 Recommends: jq
@@ -84,6 +84,9 @@ install -Dpm 0644 yazi-boot/completions/_%{name}     yazi-cli/completions/_ya   
 %{fish_completions_dir}/ya.fish
 
 %changelog
+* Mon Dec 21 2026 VuQuan - 26.9.1-3
+- Accept either Fedora or RPM Fusion's FFmpeg executable for video thumbnails.
+
 * Mon Dec 21 2026 VuQuan - 26.9.1-2
 - Verify source checksums and build on Fedora 45.
 

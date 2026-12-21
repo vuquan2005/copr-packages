@@ -3,14 +3,16 @@
 
 Name: starship
 Version: 1.24.2
-Release: 2%{?dist}
+Release: 3%{?dist}
 Summary: The minimal, blazing-fast, and infinitely customizable prompt for any shell!
 
-License: ISC
+# Includes the statically linked Rust dependencies reported in %build.
+License: Apache-2.0 AND BSD-3-Clause AND ISC AND MIT AND MPL-2.0 AND Unicode-3.0 AND Unlicense AND Zlib
 URL: https://github.com/starship/starship
 Source: %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 
 BuildRequires: cargo >= 1.90
+BuildRequires: cargo-rpm-macros >= 24
 BuildRequires: cmake
 BuildRequires: gcc
 BuildRequires: rust >= 1.90
@@ -25,23 +27,32 @@ BuildRequires: pkgconfig(zlib)
 %prep
 echo "b7ab0ef364f527395b46d2fb7f59f9592766b999844325e35f62c8fa4d528795  %{SOURCE0}" | sha256sum -c -
 %autosetup
+%__cargo vendor --locked
+%cargo_prep -v vendor
 
+%build
+export CARGO_PROFILE_RPM_BUILD_OVERRIDE_OPT_LEVEL=3
+export CMAKE=cmake
+%cargo_build -- --locked
+%cargo_license_summary
+%{cargo_license} > LICENSE.dependencies
 
 %install
-export CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_OPT_LEVEL=3
-export CMAKE=cmake
-RUSTFLAGS='-C strip=symbols' cargo install --locked --root=%{buildroot}%{_prefix} --path=.
-rm -f %{buildroot}%{_prefix}/.crates.toml \
-    %{buildroot}%{_prefix}/.crates2.json
+install -Dpm 0755 target/release/%{name} %{buildroot}%{_bindir}/%{name}
 
 
 %files
 %license LICENSE
+%license LICENSE.dependencies
 %doc README.md CONTRIBUTING.md
 %{_bindir}/%{name}
 
 
 %changelog
+* Mon Dec 21 2026 VuQuan - 1.24.2-3
+- Build with Fedora Cargo RPM macros and the locked, vendored dependencies.
+- Record the statically linked crate licenses in the package.
+
 * Mon Dec 21 2026 VuQuan - 1.24.2-2
 - Verify source checksums and build on Fedora 45.
 

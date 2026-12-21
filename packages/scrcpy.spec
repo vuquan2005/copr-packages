@@ -7,7 +7,7 @@ Version:        5.1
 %forgemeta
 
 Name:           %{pkgname}
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Display and control your Android device
 License:        ASL 2.0
 
@@ -16,11 +16,9 @@ Source0:        %{forgesource}
 Source1:        https://github.com/Genymobile/%{pkgname}/releases/download/v%{version}/%{pkgname}-server-v%{version}
 
 BuildRequires:  meson gcc
-BuildRequires:  java-devel >= 11
 BuildRequires:  desktop-file-utils
 
 BuildRequires:  pkgconfig(sdl3)
-BuildRequires:  pkgconfig(ffms2)
 BuildRequires:  pkgconfig(libusb-1.0)
 BuildRequires:  pkgconfig(libavdevice)
 BuildRequires:  pkgconfig(libdrm)
@@ -62,5 +60,8 @@ desktop-file-validate %{buildroot}/%{_datadir}/applications/%{pkgname}{,-console
 %{_datadir}/zsh/site-functions/_%{pkgname}
 
 %changelog
+* Mon Dec 21 2026 VuQuan - 5.1-3
+- Drop unused Java and FFMS2 build dependencies for the prebuilt server configuration.
+
 * Mon Dec 21 2026 VuQuan - 5.1-2
 - Verify source checksums and build on Fedora 45.

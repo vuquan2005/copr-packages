@@ -4,7 +4,7 @@
 %global         forgeurl            https://github.com/Genymobile/%{pkgname}
 Version:        5.1
 
-%forgemeta -i
+%forgemeta
 
 Name:           %{pkgname}
 Release:        2%{?dist}

@@ -4,8 +4,8 @@
 %global crate resvg
 
 Name:           resvg
-Version:        0.47.0
-Release:        3%{?dist}
+Version:        0.51.0
+Release:        1%{?dist}
 Summary:        SVG rendering library
 
 # Includes the statically linked Rust dependencies reported in %build.
@@ -28,7 +28,7 @@ An SVG rendering library.}
 %{_bindir}/resvg
 
 %prep
-echo "9be183ad6a216aa96f33e4c8033b0988b8b3ea6fd2359d19af5bac4643fd8e81  %{SOURCE0}" | sha256sum -c -
+echo "30b1d5d388d99fc4d575e4bb7c649638990e4468b1f4ac17ac6a92f974f96851  %{SOURCE0}" | sha256sum -c -
 %autosetup -n %{crate}-%{version} -p1
 
 %__cargo vendor --locked
@@ -49,6 +49,9 @@ echo "9be183ad6a216aa96f33e4c8033b0988b8b3ea6fd2359d19af5bac4643fd8e81  %{SOURCE
 %endif
 
 %changelog
+* Mon Dec 21 2026 VuQuan - 0.51.0-1
+- Update to upstream 0.51.0.
+
 * Mon Dec 21 2026 VuQuan - 0.47.0-3
 - Include statically linked crate licenses in the RPM metadata.
 

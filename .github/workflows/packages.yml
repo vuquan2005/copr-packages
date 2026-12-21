@@ -1,0 +1,109 @@
+name: COPR packages
+
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/*.spec'
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    container: fedora:45
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: update-${{ matrix.package }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [keyd, resvg, scrcpy, starship, yazi]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PACKAGE: ${{ matrix.package }}
+      LC_ALL: C.UTF-8
+    steps:
+      - name: Install RPM tooling
+        run: dnf -y install git gh python3-rpm rpm-build redhat-rpm-config cargo-rpm-macros
+      - uses: actions/checkout@v6
+      - name: Check for an open update PR
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branches=$(gh pr list --base main --state open --limit 100 --json headRefName --jq '.[].headRefName')
+          if grep -q "^automation/update-${PACKAGE}-" <<< "$branches"; then
+            echo "open=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Update spec
+        if: steps.existing.outputs.open != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update-package.py "$PACKAGE"
+      - name: Open update PR
+        if: steps.existing.outputs.open != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          spec="packages/$PACKAGE.spec"
+          if git diff --quiet -- "$spec"; then
+            exit 0
+          fi
+          version=$(rpmspec -q --srpm --qf '%{VERSION}' "$spec")
+          branch="automation/update-${PACKAGE}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          title="Update $PACKAGE to $version"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add -- "$spec"
+          git commit -m "$title"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "$title" \
+            --body 'Updates the upstream version, resets the RPM release, refreshes source SHA256 checksums, and adds a changelog entry. Merging this PR requests a COPR build.'
+
+  build:
+    if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Request COPR builds for changed specs
+        env:
+          BEFORE: ${{ github.event.before }}
+          COPR_KEYD: ${{ secrets.COPR_KEYD_WEBHOOK }}
+          COPR_RESVG: ${{ secrets.COPR_RESVG_WEBHOOK }}
+          COPR_SCRCPY: ${{ secrets.COPR_SCRCPY_WEBHOOK }}
+          COPR_STARSHIP: ${{ secrets.COPR_STARSHIP_WEBHOOK }}
+          COPR_YAZI: ${{ secrets.COPR_YAZI_WEBHOOK }}
+        run: |
+          changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- packages/)
+          status=0
+          for package in keyd resvg scrcpy starship yazi; do
+            if ! grep -Fxq "packages/$package.spec" <<< "$changed"; then
+              continue
+            fi
+            variable="COPR_${package^^}"
+            url="${!variable}"
+            if [[ -z "$url" ]]; then
+              echo "::error::Missing COPR webhook for $package"
+              status=1
+              continue
+            fi
+            echo "Requesting COPR build for $package"
+            if ! curl --fail-with-body --silent --show-error --max-time 60 -X POST "$url"; then
+              status=1
+            fi
+          done
+          exit "$status"

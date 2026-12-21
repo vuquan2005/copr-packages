@@ -37,6 +37,8 @@ jobs:
       - name: Install RPM tooling
         run: dnf -y install git gh python3-rpm rpm-build redhat-rpm-config cargo-rpm-macros
       - uses: actions/checkout@v6
+      - name: Trust the runner workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Check for an open update PR
         id: existing
         env:

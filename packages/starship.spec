@@ -2,8 +2,8 @@
 %undefine _package_note_file
 
 Name: starship
-Version: 1.24.2
-Release: 2%{?dist}
+Version: 1.28.1
+Release: 1%{?dist}
 Summary: The minimal, blazing-fast, and infinitely customizable prompt for any shell!
 
 License: ISC
@@ -23,7 +23,7 @@ BuildRequires: pkgconfig(zlib)
 
 
 %prep
-echo "b7ab0ef364f527395b46d2fb7f59f9592766b999844325e35f62c8fa4d528795  %{SOURCE0}" | sha256sum -c -
+echo "5594f98715739cd399f5ffccedafe1ae3b159985d8bcd6cbc73ccf7e1b2c2c34  %{SOURCE0}" | sha256sum -c -
 %autosetup
 
 
@@ -42,6 +42,9 @@ rm -f %{buildroot}%{_prefix}/.crates.toml \
 
 
 %changelog
+* Mon Dec 21 2026 VuQuan - 1.28.1-1
+- Update to upstream 1.28.1.
+
 * Mon Dec 21 2026 VuQuan - 1.24.2-2
 - Verify source checksums and build on Fedora 45.
 

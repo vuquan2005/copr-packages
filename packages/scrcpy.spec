@@ -2,12 +2,12 @@
 
 %define         pkgname             scrcpy
 %global         forgeurl            https://github.com/Genymobile/%{pkgname}
-Version:        5.1
+Version:        5.2
 
 %forgemeta
 
 Name:           %{pkgname}
-Release:        3%{?dist}
+Release:        1%{?dist}
 Summary:        Display and control your Android device
 License:        ASL 2.0
 
@@ -34,8 +34,8 @@ This application provides display and control of Android devices
 connected on USB (or over TCP/IP).
 
 %prep
-echo "af919613f5676cd5310e5b0a4a9bbf58f8f34dd35ff34f00d3ba5f2d93958763  %{SOURCE0}" | sha256sum -c -
-echo "7adb82c9634e015df3b34d7eef44a2a0fde4cd2a5d302a886e438e47f15c1739  %{SOURCE1}" | sha256sum -c -
+echo "c920f5d70b2eec242cf8f227e68ad01a8e75e2e7328ee579940d937986f2ff34  %{SOURCE0}" | sha256sum -c -
+echo "24c077cb675b72adfa759e9d46a561585201a999fba172e196de85c71aae7e56  %{SOURCE1}" | sha256sum -c -
 %forgeautosetup -p1
 
 %build
@@ -60,6 +60,9 @@ desktop-file-validate %{buildroot}/%{_datadir}/applications/%{pkgname}{,-console
 %{_datadir}/zsh/site-functions/_%{pkgname}
 
 %changelog
+* Wed Dec 23 2026 VuQuan - 5.2-1
+- Update to upstream 5.2.
+
 * Mon Dec 21 2026 VuQuan - 5.1-3
 - Drop unused Java and FFMS2 build dependencies for the prebuilt server configuration.
 

@@ -52,7 +52,7 @@ jobs:
         if: steps.existing.outputs.open != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/update-package.py "$PACKAGE"
+        run: python3 scripts/update-package.py "$PACKAGE" --pr-body "$RUNNER_TEMP/update-pr.md"
       - name: Open update PR
         if: steps.existing.outputs.open != 'true'
         env:
@@ -72,7 +72,7 @@ jobs:
           git commit -m "$title"
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "$title" \
-            --body 'Updates the upstream version, resets the RPM release, refreshes source SHA256 checksums, and adds a changelog entry. Merging this PR requests a COPR build.'
+            --body-file "$RUNNER_TEMP/update-pr.md"
 
   build:
     if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
